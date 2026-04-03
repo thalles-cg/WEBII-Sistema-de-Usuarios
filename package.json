@@ -22,6 +22,7 @@
   },
   "homepage": "https://github.com/thalles-cg/WEBII-Sistema-de-Usuarios#readme",
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "better-sqlite3": "^12.8.0",
     "dotenv": "^17.4.0",
     "ejs": "^5.0.1",
@@ -29,6 +30,7 @@
     "express-session": "^1.19.0"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/better-sqlite3": "^7.6.13",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.18.2",
