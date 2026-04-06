@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import express from 'express';
 import path from 'path';
 import './database/database'
+import routes from './routes/index';
 
 dotenv.config();
 
@@ -14,9 +15,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get('/', (req, res) => {  
-  res.send('Servidor rodando!')
-})
+app.use('/', routes);
 
 app.listen(port, () => {
   console.log(`Servidor rodando em http://localhost:${port}`)
