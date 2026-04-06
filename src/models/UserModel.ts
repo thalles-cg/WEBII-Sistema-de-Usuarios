@@ -14,7 +14,7 @@ export interface User {
 
 export function findUserByEmail(email: string) {
   const stmt = db.prepare('SELECT * FROM usuario WHERE email = ?');
-  return stmt.get(email);
+  return stmt.get(email) as User || undefined;
 }
 
 export function createUser(user: User) {
@@ -32,4 +32,30 @@ export function createUser(user: User) {
     user.codigo_validacao,
     user.expiracao_codigo
   );
+}
+
+export function findUserByEmailAndCode(email: string, code: string) {
+  const stmt = db.prepare(`
+    SELECT * FROM usuario 
+    WHERE email = ? AND codigo_validacao = ?
+  `);
+  return stmt.get(email, code) as User || undefined;
+}
+
+export function validateUserEmail(userId: number) {
+  const stmt = db.prepare(`
+    UPDATE usuario 
+    SET email_validado = 1, codigo_validacao = NULL, expiracao_codigo = NULL
+    WHERE id = ?
+  `);
+  return stmt.run(userId);
+}
+
+export function updateValidationCode(email: string, code: string, expiracao: string) {
+  const stmt = db.prepare(`
+    UPDATE usuario
+    SET codigo_validacao = ?, expiracao_codigo = ?
+    WHERE email = ?
+  `);
+  return stmt.run(code, expiracao, email);
 }
