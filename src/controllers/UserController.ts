@@ -70,8 +70,20 @@ export async function login(req: Request, res: Response) {
       return res.redirect(`/login?verify=true&email=${email}`);
     }
 
+    req.session.user = {
+      id: user.id!,
+      nome: user.nome,
+      perfil: user.perfil
+    };
+
     return res.redirect('/');
   } catch (error: any) {
     return res.status(400).send(error.message);
   }
+}
+
+export function logout(req: Request, res: Response) {
+  req.session.destroy(() => {
+    res.redirect('/login');
+  });
 }

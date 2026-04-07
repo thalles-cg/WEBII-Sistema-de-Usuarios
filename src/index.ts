@@ -3,6 +3,7 @@ import express from 'express';
 import path from 'path';
 import './database/database'
 import routes from './routes/index';
+import session from 'express-session';
 
 dotenv.config();
 
@@ -14,6 +15,12 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(session({
+  secret: process.env.SESSION_SECRET as string,
+  resave: false,
+  saveUninitialized: false
+}));
 
 app.use('/', routes);
 
