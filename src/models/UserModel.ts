@@ -59,3 +59,32 @@ export function updateValidationCode(email: string, code: string, expiracao: str
   `);
   return stmt.run(code, expiracao, email);
 }
+
+export function getAllUsers() {
+  const stmt = db.prepare(`
+    SELECT id, nome, email, perfil, ativo 
+    FROM usuario
+  `);
+
+  return stmt.all();
+}
+
+export function deactivateUser(userId: number) {
+  const stmt = db.prepare(`
+    UPDATE usuario 
+    SET ativo = 0
+    WHERE id = ?
+  `);
+
+  return stmt.run(userId);
+}
+
+export function activateUser(id: number) {
+  const stmt = db.prepare(`
+    UPDATE usuario 
+    SET ativo = 1 
+    WHERE id = ?
+  `);
+
+  return stmt.run(id);
+}

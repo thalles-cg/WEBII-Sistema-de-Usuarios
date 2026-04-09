@@ -1,5 +1,13 @@
 import { Request, Response } from 'express';
-import { registerUser, verifyEmailCode, resendCode, loginUser } from '../services/UserService';
+import { 
+  registerUser,
+  verifyEmailCode,
+  resendCode,
+  loginUser,
+  listUsers,
+  disableUser,
+  activateUserService 
+} from '../services/UserService';
 
 export async function signup(req: Request, res: Response) {
   try {
@@ -36,9 +44,16 @@ export function verifyEmail(req: Request, res: Response) {
       return res.status(400).send('Dados obrigatórios');
     }
 
-    verifyEmailCode(email, codigo);
+    const user = verifyEmailCode(email, codigo);
 
-    return res.send('Email validado com sucesso!');
+    req.session.user = {
+      id: user.id!,
+      nome: user.nome,
+      perfil: user.perfil,
+      email: user.email
+    };
+
+    return res.redirect('/');
   } catch (error: any) {
     return res.status(400).send(error.message);
   }
@@ -50,7 +65,7 @@ export function resendVerification(req: Request, res: Response) {
 
     resendCode(email);
 
-    return res.send('Novo código enviado!');
+    return res.redirect(`/login?verify=true&email=${email}`);
   } catch (error: any) {
     return res.status(400).send(error.message);
   }
@@ -73,7 +88,8 @@ export async function login(req: Request, res: Response) {
     req.session.user = {
       id: user.id!,
       nome: user.nome,
-      perfil: user.perfil
+      perfil: user.perfil,
+      email: user.email
     };
 
     return res.redirect('/');
@@ -86,4 +102,37 @@ export function logout(req: Request, res: Response) {
   req.session.destroy(() => {
     res.redirect('/login');
   });
+}
+
+export function adminUsers(req: any, res: any) {
+  const users = listUsers();
+
+  res.render('admin-dashboard', { 
+    users,
+    user: req.session.user
+  });
+}
+
+export function deactivate(req: any, res: any) {
+  const { id } = req.body;
+
+  disableUser(Number(id));
+
+  res.redirect('/admin/users');
+}
+
+export function activate(req: Request, res: Response) {
+  try {
+    const { id } = req.body;
+
+    if (!id) {
+      return res.status(400).send('ID obrigatório');
+    }
+
+    activateUserService(Number(id), req.session.user!.id);
+
+    return res.redirect('/admin-dashboard');
+  } catch (error: any) {
+    return res.status(400).send(error.message);
+  }
 }

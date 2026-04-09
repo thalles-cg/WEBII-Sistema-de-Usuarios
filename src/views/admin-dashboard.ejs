@@ -56,7 +56,7 @@
               <p class="mt-2 max-w-2xl text-sm text-brand-700">Acompanhe contas cadastradas, identifique perfis com risco operacional e desative acessos quando necessário.</p>
             </div>
             <div class="rounded-2xl bg-brand-100 px-4 py-3 text-sm font-semibold text-brand-800">
-              Administrador autenticado: admin@marketmvp.com
+              Administrador autenticado: <%= user.email %>
             </div>
           </div>
           <div class="mt-5 grid gap-3 sm:grid-cols-3">
@@ -100,38 +100,48 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-brand-200 bg-white">
-                <tr data-account-row>
-                  <td class="px-4 py-3 font-semibold">Marina Lopes</td>
-                  <td class="px-4 py-3">Compradora</td>
-                  <td class="px-4 py-3">marina.lopes@email.com</td>
-                  <td class="px-4 py-3">15/03/2026 09:42</td>
-                  <td class="px-4 py-3"><span data-account-status="active" class="rounded-full bg-accent-500/10 px-2 py-1 text-xs font-semibold text-accent-600">Ativa</span></td>
-                  <td class="px-4 py-3"><button data-toggle-account class="rounded-lg bg-coral-500 px-3 py-1.5 font-semibold text-white hover:bg-coral-600">Desativar conta</button></td>
-                </tr>
-                <tr data-account-row>
-                  <td class="px-4 py-3 font-semibold">Studio Prisma</td>
-                  <td class="px-4 py-3">Vendedora</td>
-                  <td class="px-4 py-3">contato@studioprisma.com</td>
-                  <td class="px-4 py-3">15/03/2026 08:10</td>
-                  <td class="px-4 py-3"><span data-account-status="active" class="rounded-full bg-accent-500/10 px-2 py-1 text-xs font-semibold text-accent-600">Ativa</span></td>
-                  <td class="px-4 py-3"><button data-toggle-account class="rounded-lg bg-coral-500 px-3 py-1.5 font-semibold text-white hover:bg-coral-600">Desativar conta</button></td>
-                </tr>
-                <tr data-account-row>
-                  <td class="px-4 py-3 font-semibold">Carlos Mendes</td>
-                  <td class="px-4 py-3">Administrador</td>
-                  <td class="px-4 py-3">carlos.mendes@marketmvp.com</td>
-                  <td class="px-4 py-3">14/03/2026 18:25</td>
-                  <td class="px-4 py-3"><span data-account-status="active" class="rounded-full bg-accent-500/10 px-2 py-1 text-xs font-semibold text-accent-600">Ativa</span></td>
-                  <td class="px-4 py-3"><button data-toggle-account class="rounded-lg bg-coral-500 px-3 py-1.5 font-semibold text-white hover:bg-coral-600">Desativar conta</button></td>
-                </tr>
-                <tr data-account-row>
-                  <td class="px-4 py-3 font-semibold">Loja Central Casa</td>
-                  <td class="px-4 py-3">Vendedora</td>
-                  <td class="px-4 py-3">suporte@centralcasa.com</td>
-                  <td class="px-4 py-3">11/03/2026 13:47</td>
-                  <td class="px-4 py-3"><span data-account-status="inactive" class="rounded-full bg-brand-200 px-2 py-1 text-xs font-semibold text-brand-700">Desativada</span></td>
-                  <td class="px-4 py-3"><button data-toggle-account class="rounded-lg border border-brand-300 px-3 py-1.5 font-semibold hover:bg-brand-100">Reativar conta</button></td>
-                </tr>
+                <% users.forEach(user => { %>
+                  <tr data-account-row>
+                    <td class="px-4 py-3 font-semibold"><%= user.nome %></td>
+                    <td class="px-4 py-3"><%= user.perfil %></td>
+                    <td class="px-4 py-3"><%= user.email %></td>
+                    <td class="px-4 py-3">-</td>
+
+                    <td class="px-4 py-3">
+                      <% if (user.ativo) { %>
+                        <span class="rounded-full bg-accent-500/10 px-2 py-1 text-xs font-semibold text-accent-600">
+                          Ativa
+                        </span>
+                      <% } else { %>
+                        <span class="rounded-full bg-brand-200 px-2 py-1 text-xs font-semibold text-brand-700">
+                          Desativada
+                        </span>
+                      <% } %>
+                    </td>
+
+                    <td class="px-4 py-3">
+                      <% if (user.ativo === 1) { %>
+                        <form action="/admin/users/deactivate" method="POST">
+                          <input type="hidden" name="id" value="<%= user.id %>">
+
+                          <button type="submit"
+                            class="rounded-lg bg-coral-500 px-3 py-1.5 font-semibold text-white hover:bg-coral-600">
+                            Desativar conta
+                          </button>
+                        </form>
+                      <% } else { %>
+                        <form action="/admin/users/activate" method="POST">
+                          <input type="hidden" name="id" value="<%= user.id %>">
+
+                          <button type="submit"
+                            class="rounded-lg bg-accent-500 px-3 py-1.5 font-semibold text-white hover:bg-accent-600">
+                            Ativar conta
+                          </button>
+                        </form>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
               </tbody>
             </table>
           </div>
@@ -191,16 +201,6 @@
 
         renderSummary();
       }
-
-      document.querySelectorAll("[data-toggle-account]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const row = button.closest("[data-account-row]");
-          const status = row.querySelector("[data-account-status]");
-          const nextState = status.dataset.accountStatus === "active" ? "inactive" : "active";
-
-          setAccountState(button, nextState);
-        });
-      });
 
       renderSummary();
     </script>

@@ -6,6 +6,9 @@ import {
   findUserByEmailAndCode, 
   validateUserEmail, 
   updateValidationCode, 
+  getAllUsers, 
+  deactivateUser,
+  activateUser 
 } from '../models/UserModel';
 
 function generateCode() {
@@ -53,7 +56,8 @@ export function verifyEmailCode(email: string, code: string) {
     throw new Error('Código expirado');
   }
 
-  return validateUserEmail(user.id!);
+  validateUserEmail(user.id!);
+  return user;
 }
 
 export function resendCode(email: string) {
@@ -95,4 +99,20 @@ export async function loginUser(email: string, senha: string, perfil: string) {
   }
 
   return user;
+}
+
+export function listUsers() {
+  return getAllUsers();
+}
+
+export function disableUser(userId: number) {
+  return deactivateUser(userId);
+}
+
+export function activateUserService(id: number, adminId: number) {
+  if (id === adminId) {
+    throw new Error('Você não pode reativar/desativar sua própria conta');
+  }
+
+  return activateUser(id);
 }
