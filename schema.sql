@@ -12,3 +12,13 @@ CREATE TABLE IF NOT EXISTS usuario (
 );
 
 CREATE INDEX IF NOT EXISTS idx_usuario_email ON usuario(email);
+
+CREATE TABLE IF NOT EXISTS logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario_id INTEGER,
+  metodo TEXT NOT NULL,
+  rota TEXT NOT NULL,
+  resumo TEXT,
+  criado_em DATETIME DEFAULT (datetime('now')),
+  FOREIGN KEY (usuario_id) REFERENCES usuario(id)
+);

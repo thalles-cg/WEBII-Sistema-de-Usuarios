@@ -4,6 +4,7 @@ import path from 'path';
 import './database/database'
 import routes from './routes/index';
 import session from 'express-session';
+import { logActions } from './middlewares/logMiddleware';
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ app.use(session({
   saveUninitialized: false
 }));
 
+app.use(logActions);
 app.use('/', routes);
 
 app.listen(port, () => {

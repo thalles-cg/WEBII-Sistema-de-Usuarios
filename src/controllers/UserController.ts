@@ -8,6 +8,7 @@ import {
   disableUser,
   activateUserService 
 } from '../services/UserService';
+import { listAuditLogs } from '../services/LogService';
 
 export async function signup(req: Request, res: Response) {
   try {
@@ -106,9 +107,11 @@ export function logout(req: Request, res: Response) {
 
 export function adminUsers(req: any, res: any) {
   const users = listUsers();
+  const logs = listAuditLogs();
 
   res.render('admin-dashboard', { 
     users,
+    logs,
     user: req.session.user
   });
 }

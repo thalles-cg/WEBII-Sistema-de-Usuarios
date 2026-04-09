@@ -146,6 +146,41 @@
             </table>
           </div>
         </section>
+        <section class="rounded-3xl border border-brand-200 bg-white p-6 shadow-sm">
+          <div class="mb-4">
+            <h2 class="font-display text-2xl font-bold">Logs de Auditoria</h2>
+            <p class="text-sm text-brand-700">Últimas 100 ações realizadas no sistema.</p>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-brand-200">
+            <table class="min-w-full text-left text-sm">
+              <thead class="bg-brand-100 text-brand-800">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Data/Hora</th>
+                  <th class="px-4 py-3 font-semibold">Usuário</th>
+                  <th class="px-4 py-3 font-semibold">Método</th>
+                  <th class="px-4 py-3 font-semibold">Rota</th>
+                  <th class="px-4 py-3 font-semibold">Ação</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-brand-200 bg-white">
+                <% logs.forEach(log => { %>
+                  <tr>
+                    <td class="px-4 py-3 whitespace-nowrap"><%= new Date(log.criado_em).toLocaleString('pt-BR') %></td>
+                    <td class="px-4 py-3 font-medium"><%= log.usuario_nome || 'Sistema/Visitante' %></td>
+                    <td class="px-4 py-3 text-xs font-bold uppercase tracking-wider">
+                      <span class="<%= log.metodo === 'POST' ? 'text-accent-600' : 'text-coral-600' %>">
+                        <%= log.metodo %>
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-brand-700"><%= log.rota %></td>
+                    <td class="px-4 py-3"><%= log.resumo %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
     <script>
