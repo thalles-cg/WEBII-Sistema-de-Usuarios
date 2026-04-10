@@ -125,7 +125,7 @@
                     <td class="px-4 py-3"><%= u.email %></td>
                     <td class="px-4 py-3">
                       <% if (u.ultimo_acesso) { %>
-                        <%= new Date(u.ultimo_acesso).toLocaleString('pt-BR') %>
+                        <%= new Date(u.ultimo_acesso + 'Z').toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %>
                       <% } else { %>
                         -
                       <% } %>
@@ -190,7 +190,7 @@
               <tbody class="divide-y divide-brand-200 bg-white">
                 <% logs.forEach(log => { %>
                   <tr>
-                    <td class="px-4 py-3 whitespace-nowrap"><%= new Date(log.criado_em).toLocaleString('pt-BR') %></td>
+                    <td class="px-4 py-3 whitespace-nowrap"><%= new Date(log.criado_em + 'Z').toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %></td>
                     <td class="px-4 py-3 font-medium"><%= log.usuario_nome || 'Sistema/Visitante' %></td>
                     <td class="px-4 py-3 text-xs font-bold uppercase tracking-wider">
                       <span class="<%= log.metodo === 'POST' ? 'text-accent-600' : 'text-coral-600' %>">
