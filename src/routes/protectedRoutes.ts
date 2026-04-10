@@ -18,8 +18,6 @@ router.get('/seller-dashboard', isVendedor, (req, res) => {
   res.render('seller-dashboard');
 });
 
-router.get('/admin-dashboard', isAdmin, adminUsers);
-
 router.get('/categories', (req, res) => res.render('categories'));
 router.get('/product-details', (req, res) => res.render('product-details'));
 

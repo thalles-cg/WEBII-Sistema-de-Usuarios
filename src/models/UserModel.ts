@@ -10,6 +10,7 @@ export interface User {
   email_validado?: number;
   codigo_validacao?: string;
   expiracao_codigo?: string;
+  ultimo_acesso?: string;
 }
 
 export function findUserByEmail(email: string) {
@@ -62,7 +63,7 @@ export function updateValidationCode(email: string, code: string, expiracao: str
 
 export function getAllUsers() {
   const stmt = db.prepare(`
-    SELECT id, nome, email, perfil, ativo 
+    SELECT id, nome, email, perfil, ativo, ultimo_acesso  
     FROM usuario
   `);
 
@@ -87,4 +88,14 @@ export function activateUser(id: number) {
   `);
 
   return stmt.run(id);
+}
+
+export function updateLastAccess(userId: number) {
+  const stmt = db.prepare(`
+    UPDATE usuario
+    SET ultimo_acesso = datetime('now')
+    WHERE id = ?
+  `);
+
+  return stmt.run(userId);
 }

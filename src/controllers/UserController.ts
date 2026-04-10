@@ -6,7 +6,8 @@ import {
   loginUser,
   listUsers,
   disableUser,
-  activateUserService 
+  activateUserService,
+  updateLastAccess 
 } from '../services/UserService';
 import { listAuditLogs } from '../services/LogService';
 
@@ -81,6 +82,7 @@ export async function login(req: Request, res: Response) {
     }
 
     const user = await loginUser(email, senha, perfil);
+    updateLastAccess(user.id!);
 
     if (user.email_validado === 0) {
       return res.redirect(`/login?verify=true&email=${email}`);
@@ -106,13 +108,25 @@ export function logout(req: Request, res: Response) {
 }
 
 export function adminUsers(req: any, res: any) {
-  const users = listUsers();
+  const { q } = req.query;
+  let users = listUsers();
   const logs = listAuditLogs();
+
+  if (q) {
+    const query = q.toLowerCase();
+
+    users = users.filter((u: any) =>
+      u.nome.toLowerCase().includes(query) ||
+      u.email.toLowerCase().includes(query) ||
+      u.perfil.toLowerCase().includes(query)
+    );
+  }
 
   res.render('admin-dashboard', { 
     users,
     logs,
-    user: req.session.user
+    user: req.session.user,
+    query: q || ''
   });
 }
 
@@ -134,7 +148,7 @@ export function activate(req: Request, res: Response) {
 
     activateUserService(Number(id), req.session.user!.id);
 
-    return res.redirect('/admin-dashboard');
+    return res.redirect('/admin/users');
   } catch (error: any) {
     return res.status(400).send(error.message);
   }

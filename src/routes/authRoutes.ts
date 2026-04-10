@@ -24,6 +24,6 @@ router.post('/signup', signup);
 router.post('/verify', verifyEmail);
 router.post('/resend-code', resendVerification);
 
-router.get('/logout', logout);
+router.post('/logout', logout);
 
 export default router;

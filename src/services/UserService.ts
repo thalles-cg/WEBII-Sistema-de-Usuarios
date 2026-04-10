@@ -8,7 +8,8 @@ import {
   updateValidationCode, 
   getAllUsers, 
   deactivateUser,
-  activateUser 
+  activateUser,
+  updateLastAccess as updateLastAccessModel
 } from '../models/UserModel';
 
 function generateCode() {
@@ -115,4 +116,8 @@ export function activateUserService(id: number, adminId: number) {
   }
 
   return activateUser(id);
+}
+
+export function updateLastAccess(userId: number) {
+  return updateLastAccessModel(userId);
 }

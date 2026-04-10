@@ -42,7 +42,9 @@
             <a href="/" class="hover:text-accent-600">Início</a>
             <a href="/seller-dashboard" class="hover:text-accent-600">Painel do vendedor</a>
             <a href="/orders" class="hover:text-accent-600">Pedidos</a>
-            <a href="/login" class="hover:text-accent-600">Sair</a>
+            <form action="/logout" method="POST">
+              <button class="hover:text-accent-600">Sair</button>
+            </form>
           </nav>
         </div>
       </header>
@@ -62,15 +64,21 @@
           <div class="mt-5 grid gap-3 sm:grid-cols-3">
             <div class="rounded-2xl bg-brand-100 p-4">
               <p class="text-xs font-semibold uppercase tracking-wider">Contas totais</p>
-              <p id="total-accounts" class="mt-2 font-display text-3xl font-bold">4</p>
+              <p id="total-accounts" class="mt-2 font-display text-3xl font-bold">
+                <%= users.length %>
+              </p>
             </div>
             <div class="rounded-2xl bg-brand-100 p-4">
               <p class="text-xs font-semibold uppercase tracking-wider">Contas ativas</p>
-              <p id="active-accounts" class="mt-2 font-display text-3xl font-bold">3</p>
+              <p id="active-accounts" class="mt-2 font-display text-3xl font-bold">
+                <%= users.filter(u => u.ativo).length %>
+              </p>
             </div>
             <div class="rounded-2xl bg-brand-100 p-4">
               <p class="text-xs font-semibold uppercase tracking-wider">Contas desativadas</p>
-              <p id="deactivated-today" class="mt-2 font-display text-3xl font-bold">1</p>
+              <p id="deactivated-today" class="mt-2 font-display text-3xl font-bold">
+                <%= users.filter(u => !u.ativo).length %>
+              </p>
             </div>
           </div>
         </section>
@@ -81,10 +89,20 @@
               <h2 class="font-display text-2xl font-bold">Lista de contas</h2>
               <p class="mt-1 text-sm text-brand-700">Visualize compradores, vendedores e administradores em uma única visão operacional.</p>
             </div>
-            <div class="flex gap-2">
-              <input type="text" placeholder="Buscar por nome, e-mail ou perfil" class="rounded-xl border border-brand-300 px-4 py-2 outline-none ring-accent-500 focus:ring" />
-              <button class="rounded-xl bg-accent-500 px-4 py-2 font-semibold text-white hover:bg-accent-600">Buscar</button>
-            </div>
+            <form method="GET" action="/admin/users" class="flex gap-2">
+              <input 
+                type="text" 
+                name="q"
+                value="<%= query || '' %>"
+                placeholder="Buscar por nome, e-mail ou perfil" 
+                class="rounded-xl border border-brand-300 px-4 py-2 outline-none ring-accent-500 focus:ring" 
+              />
+              <button 
+                type="submit"
+                class="rounded-xl bg-accent-500 px-4 py-2 font-semibold text-white hover:bg-accent-600">
+                Buscar
+              </button>
+            </form>
           </div>
 
           <div class="mt-4 overflow-x-auto rounded-2xl border border-brand-200">
@@ -100,15 +118,21 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-brand-200 bg-white">
-                <% users.forEach(user => { %>
+                <% users.forEach(u => { %>
                   <tr data-account-row>
-                    <td class="px-4 py-3 font-semibold"><%= user.nome %></td>
-                    <td class="px-4 py-3"><%= user.perfil %></td>
-                    <td class="px-4 py-3"><%= user.email %></td>
-                    <td class="px-4 py-3">-</td>
+                    <td class="px-4 py-3 font-semibold"><%= u.nome %></td>
+                    <td class="px-4 py-3"><%= u.perfil %></td>
+                    <td class="px-4 py-3"><%= u.email %></td>
+                    <td class="px-4 py-3">
+                      <% if (u.ultimo_acesso) { %>
+                        <%= new Date(u.ultimo_acesso).toLocaleString('pt-BR') %>
+                      <% } else { %>
+                        -
+                      <% } %>
+                    </td>
 
                     <td class="px-4 py-3">
-                      <% if (user.ativo) { %>
+                      <% if (u.ativo) { %>
                         <span class="rounded-full bg-accent-500/10 px-2 py-1 text-xs font-semibold text-accent-600">
                           Ativa
                         </span>
@@ -120,9 +144,9 @@
                     </td>
 
                     <td class="px-4 py-3">
-                      <% if (user.ativo === 1) { %>
+                      <% if (u.ativo) { %>
                         <form action="/admin/users/deactivate" method="POST">
-                          <input type="hidden" name="id" value="<%= user.id %>">
+                          <input type="hidden" name="id" value="<%= u.id %>">
 
                           <button type="submit"
                             class="rounded-lg bg-coral-500 px-3 py-1.5 font-semibold text-white hover:bg-coral-600">
@@ -131,7 +155,7 @@
                         </form>
                       <% } else { %>
                         <form action="/admin/users/activate" method="POST">
-                          <input type="hidden" name="id" value="<%= user.id %>">
+                          <input type="hidden" name="id" value="<%= u.id %>">
 
                           <button type="submit"
                             class="rounded-lg bg-accent-500 px-3 py-1.5 font-semibold text-white hover:bg-accent-600">
@@ -183,61 +207,5 @@
         </section>
       </main>
     </div>
-    <script>
-      const statusStyles = {
-        active: {
-          text: "Ativa",
-          classes: ["bg-accent-500/10", "text-accent-600"],
-        },
-        inactive: {
-          text: "Desativada",
-          classes: ["bg-brand-200", "text-brand-700"],
-        },
-      };
-
-      const buttonStyles = {
-        active: {
-          text: "Desativar conta",
-          add: ["bg-coral-500", "text-white", "hover:bg-coral-600"],
-          remove: ["border", "border-brand-300", "hover:bg-brand-100"],
-        },
-        inactive: {
-          text: "Reativar conta",
-          add: ["border", "border-brand-300", "hover:bg-brand-100"],
-          remove: ["bg-coral-500", "text-white", "hover:bg-coral-600"],
-        },
-      };
-
-      function renderSummary() {
-        const statuses = Array.from(document.querySelectorAll("[data-account-status]"));
-        const totalAccounts = statuses.length;
-        const activeAccounts = statuses.filter((status) => status.dataset.accountStatus === "active").length;
-        const deactivatedToday = statuses.filter((status) => status.dataset.accountStatus === "inactive").length;
-
-        document.getElementById("total-accounts").textContent = totalAccounts;
-        document.getElementById("active-accounts").textContent = activeAccounts;
-        document.getElementById("deactivated-today").textContent = deactivatedToday;
-      }
-
-      function setAccountState(button, nextState) {
-        const row = button.closest("[data-account-row]");
-        const status = row.querySelector("[data-account-status]");
-        const statusStyle = statusStyles[nextState];
-        const buttonStyle = buttonStyles[nextState];
-
-        status.dataset.accountStatus = nextState;
-        status.textContent = statusStyle.text;
-        status.classList.remove("bg-accent-500/10", "text-accent-600", "bg-brand-200", "text-brand-700");
-        status.classList.add(...statusStyle.classes);
-
-        button.textContent = buttonStyle.text;
-        button.classList.remove(...buttonStyle.remove);
-        button.classList.add(...buttonStyle.add);
-
-        renderSummary();
-      }
-
-      renderSummary();
-    </script>
   </body>
 </html>

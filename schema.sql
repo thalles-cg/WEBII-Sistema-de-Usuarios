@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS usuario (
 
 CREATE INDEX IF NOT EXISTS idx_usuario_email ON usuario(email);
 
+UPDATE usuario SET ativo = 1 WHERE perfil = 'admin';
+
 CREATE TABLE IF NOT EXISTS logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   usuario_id INTEGER,

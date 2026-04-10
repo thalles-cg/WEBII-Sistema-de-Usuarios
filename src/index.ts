@@ -5,6 +5,7 @@ import './database/database'
 import routes from './routes/index';
 import session from 'express-session';
 import { logActions } from './middlewares/logMiddleware';
+import { updateLastAccessMiddleware } from './middlewares/updateLastAccessMiddleware';
 
 dotenv.config();
 
@@ -24,6 +25,7 @@ app.use(session({
 }));
 
 app.use(logActions);
+app.use(updateLastAccessMiddleware);
 app.use('/', routes);
 
 app.listen(port, () => {
