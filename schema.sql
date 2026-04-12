@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS carrinho (
   FOREIGN KEY (produto_id) REFERENCES produto(id)
 );
 
-CREATE UNIQUE INDEX idx_cart_unique ON carrinho(usuario_id, produto_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cart_unique ON carrinho(usuario_id, produto_id);
 
 CREATE TABLE IF NOT EXISTS pedido (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
