@@ -2,10 +2,16 @@ import {
   createProduct,
   getAllProducts,
   getProductById,
-  getProductsByCategory
+  getProductsByCategory,
+  getProductsBySeller
 } from '../models/ProductModel';
 
-export function createProductService(data: any, vendedorId: number) {
+export function createProductService(data: any, user: any) {
+  
+  if (user.perfil !== 'vendedor') {
+    throw new Error('Apenas vendedores podem cadastrar produtos');
+  }
+
   if (!data.nome || !data.preco) {
     throw new Error('Nome e preço são obrigatórios');
   }
@@ -20,7 +26,7 @@ export function createProductService(data: any, vendedorId: number) {
     preco: data.preco,
     quantidade: data.quantidade || 0,
     categoria_id: data.categoria_id,
-    vendedor_id: vendedorId
+    vendedor_id: user.id
   });
 }
 
@@ -40,4 +46,8 @@ export function getProductDetails(id: number) {
 
 export function listProductsByCategory(categoriaId: number) {
   return getProductsByCategory(categoriaId);
+}
+
+export function listProductsBySeller(userId: number) {
+  return getProductsBySeller(userId);
 }

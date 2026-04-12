@@ -55,9 +55,26 @@ export function getProductById(id: number) {
 
 export function getProductsByCategory(categoriaId: number) {
   const stmt = db.prepare(`
-    SELECT * FROM produto 
-    WHERE categoria_id = ? AND ativo = 1
+    SELECT 
+      p.*,
+      c.nome AS categoria_nome
+    FROM produto p
+    LEFT JOIN categoria c ON c.id = p.categoria_id
+    WHERE p.categoria_id = ? AND p.ativo = 1
   `);
 
   return stmt.all(categoriaId) as Product[];
+}
+
+export function getProductsBySeller(vendedorId: number) {
+  const stmt = db.prepare(`
+    SELECT 
+      p.*, 
+      c.nome as categoria_nome
+    FROM produto p
+    LEFT JOIN categoria c ON c.id = p.categoria_id
+    WHERE p.vendedor_id = ?
+  `);
+
+  return stmt.all(vendedorId) as Product[];
 }

@@ -51,14 +51,38 @@
             <div class="flex h-64 items-center justify-center rounded-xl border border-dashed border-brand-300 text-sm text-brand-700">Espaço reservado para imagem do produto</div>
           </div>
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Eletrônicos</p>
-            <h1 class="mt-1 font-display text-3xl font-bold">Câmera mirrorless usada</h1>
-            <p class="mt-2 text-sm text-brand-700">Vendedor: PhotoPro Studio | Condição: Excelente</p>
-            <p class="mt-4 text-brand-700">Inclui duas lentes, cartão de 64GB, alça e carregador original. Ideal para criadores de conteúdo que estão começando.</p>
-            <p class="mt-5 font-display text-4xl font-bold text-coral-600">$650</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">
+              <%= produto.categoria_nome || 'Sem categoria' %>
+            </p>
+
+            <h1 class="mt-1 font-display text-3xl font-bold">
+              <%= produto.nome %>
+            </h1>
+
+            <p class="mt-2 text-sm text-brand-700">
+              Vendedor: <%= produto.vendedor_nome %>
+            </p>
+
+            <p class="mt-4 text-brand-700">
+              <%= produto.descricao || 'Sem descrição' %>
+            </p>
+
+            <p class="mt-5 font-display text-4xl font-bold text-coral-600">
+              R$ <%= produto.preco %>
+            </p>
+
             <div class="mt-5 flex flex-wrap gap-3">
-              <button class="rounded-xl bg-brand-900 px-5 py-2.5 font-semibold text-brand-50 hover:bg-brand-800">Adicionar ao carrinho</button>
-              <button class="rounded-xl border border-brand-300 px-5 py-2.5 font-semibold hover:bg-brand-100">Salvar item</button>
+              <form action="/cart/add" method="POST">
+                <input type="hidden" name="produto_id" value="<%= produto.id %>">
+
+                <button class="rounded-xl bg-brand-900 px-5 py-2.5 font-semibold text-brand-50 hover:bg-brand-800">
+                  Adicionar ao carrinho
+                </button>
+              </form>
+
+              <button class="rounded-xl border border-brand-300 px-5 py-2.5 font-semibold hover:bg-brand-100">
+                Salvar item
+              </button>
             </div>
           </div>
         </section>

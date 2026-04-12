@@ -1,8 +1,9 @@
 import { Request, Response } from 'express';
 import { 
-  listProducts,
   getProductDetails,
-  listProductsByCategory
+  listProductsByCategory,
+  createProductService,
+  listProductsBySeller
 } from '../services/ProductService';
 
 export function productDetailsPage(req: Request, res: Response) {
@@ -27,6 +28,25 @@ export function productsByCategory(req: Request, res: Response) {
   const produtos = listProductsByCategory(Number(categoriaId));
 
   res.render('categories', {
+    produtos,
+    user: req.session.user
+  });
+}
+
+export function createProductController(req: Request, res: Response) {
+  try {
+    createProductService(req.body, req.session.user);
+
+    return res.redirect('/seller-dashboard');
+  } catch (error: any) {
+    return res.status(400).send(error.message);
+  }
+}
+
+export function sellerDashboard(req: Request, res: Response) {
+  const produtos = listProductsBySeller(req.session.user!.id);
+
+  res.render('seller-dashboard', {
     produtos,
     user: req.session.user
   });
