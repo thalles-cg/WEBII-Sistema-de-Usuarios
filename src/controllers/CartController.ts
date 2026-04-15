@@ -31,9 +31,9 @@ export function addToCartController(req: Request, res: Response) {
 }
 
 export function removeFromCartController(req: Request, res: Response) {
-  const { id } = req.body;
+  const { productId } = req.body;
 
-  removeItem(Number(id));
+  removeItem(Number(productId));
 
   res.redirect('/cart');
 }

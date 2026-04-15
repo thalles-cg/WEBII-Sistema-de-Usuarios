@@ -7,6 +7,7 @@ import { categoriesPage } from '../controllers/CategoryController';
 import { cartPage,addToCartController, removeFromCartController } from '../controllers/CartController';
 import { getAllCategories } from '../models/CategoryModel';
 import { homePage } from '../controllers/HomeController';
+import { checkoutController, ordersPage } from '../controllers/OrderController';
 
 const router = Router();
 
@@ -14,7 +15,8 @@ router.use(isAuthenticated);
 
 router.get(['/', '/index'], homePage);
 
-router.get('/orders', isComprador, isVendedor, (req, res) => res.render('orders'));
+router.get('/orders', isAuthenticated, ordersPage);
+router.post('/checkout', isComprador, checkoutController);
 
 router.get('/seller-dashboard', isVendedor, sellerDashboardPage);
 

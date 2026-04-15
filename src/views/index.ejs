@@ -76,9 +76,11 @@
               <span class="text-sm font-semibold">
                 Olá, <%= user.nome %>
               </span>
-              <a href="/logout" class="rounded-full border px-4 py-2 text-sm">
-                Sair
-              </a>
+              <form method="POST" action="/logout">
+                <button type="submit" class="rounded-full border px-4 py-2 text-sm">
+                  Sair
+                </button>
+              </form>
             <% } else { %>
               <a href="/login" class="rounded-full border px-4 py-2 text-sm">
                 Entrar
