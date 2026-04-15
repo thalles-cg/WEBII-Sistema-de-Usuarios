@@ -43,7 +43,9 @@
             <a href="/orders" class="hover:text-accent-600">Pedidos</a>
             <a href="/login" class="hover:text-accent-600">Sair</a>
           </nav>
-          <button class="rounded-xl bg-coral-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-coral-600">+ Novo anúncio</button>
+          <a href="/products/new" class="rounded-xl bg-coral-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-coral-600">
+            + Novo anúncio
+          </a>
         </div>
       </header>
 
@@ -52,9 +54,26 @@
           <h1 class="font-display text-3xl font-bold">Painel do vendedor</h1>
           <p class="mt-1 text-sm text-brand-700">Gerencie vendas, estoque e desempenho dos anúncios.</p>
           <div class="mt-5 grid gap-3 sm:grid-cols-3">
-            <div class="rounded-2xl bg-brand-100 p-4"><p class="text-xs font-semibold uppercase tracking-wider">Receita</p><p class="mt-2 font-display text-3xl font-bold">$12,450</p></div>
-            <div class="rounded-2xl bg-brand-100 p-4"><p class="text-xs font-semibold uppercase tracking-wider">Pedidos pendentes</p><p class="mt-2 font-display text-3xl font-bold">14</p></div>
-            <div class="rounded-2xl bg-brand-100 p-4"><p class="text-xs font-semibold uppercase tracking-wider">Anúncios ativos</p><p class="mt-2 font-display text-3xl font-bold">39</p></div>
+            <div class="rounded-2xl bg-brand-100 p-4">
+              <p class="text-xs font-semibold uppercase">Receita</p>
+              <p class="mt-2 font-display text-3xl font-bold">
+                R$ <%= produtos.reduce((total, p) => total + (p.preco * p.quantidade), 0).toFixed(2) %>
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-brand-100 p-4">
+              <p class="text-xs font-semibold uppercase">Produtos ativos</p>
+              <p class="mt-2 font-display text-3xl font-bold">
+                <%= produtos.length %>
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-brand-100 p-4">
+              <p class="text-xs font-semibold uppercase">Itens em estoque</p>
+              <p class="mt-2 font-display text-3xl font-bold">
+                <%= produtos.reduce((total, p) => total + p.quantidade, 0) %>
+              </p>
+            </div>  
           </div>
         </section>
 
@@ -84,7 +103,7 @@
                     <td class="px-4 py-3"><%= p.nome %></td>
                     <td class="px-4 py-3"><%= p.categoria_nome || '-' %></td>
                     <td class="px-4 py-3"><%= p.quantidade %></td>
-                    <td class="px-4 py-3">R$ <%= p.preco %></td>
+                    <td class="px-4 py-3">R$ <%= p.preco.toFixed(2) %></td>
 
                     <td class="px-4 py-3">
                       <% if (p.quantidade > 0) { %>

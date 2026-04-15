@@ -43,11 +43,18 @@ export function createProductController(req: Request, res: Response) {
   }
 }
 
-export function sellerDashboard(req: Request, res: Response) {
-  const produtos = listProductsBySeller(req.session.user!.id);
+export function sellerDashboardPage(req: Request, res: Response) {
+  try {
+    const user = req.session.user;
 
-  res.render('seller-dashboard', {
-    produtos,
-    user: req.session.user
-  });
+    const produtos = listProductsBySeller(user!.id);
+
+    res.render('seller-dashboard', {
+      produtos,
+      user
+    });
+
+  } catch (error: any) {
+    res.status(400).send(error.message);
+  }
 }

@@ -38,7 +38,7 @@ export function getAllProducts() {
     WHERE p.ativo = 1
   `);
 
-  return stmt.all();
+  return stmt.all() as Product[];
 }
 
 export function getProductById(id: number) {
