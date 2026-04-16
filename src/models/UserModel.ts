@@ -35,6 +35,11 @@ export function createUser(user: User) {
   );
 }
 
+export function findUserById(id: number) {
+  const stmt = db.prepare('SELECT * FROM usuario WHERE id = ?');
+  return stmt.get(id) as User || undefined;
+}
+
 export function findUserByEmailAndCode(email: string, code: string) {
   const stmt = db.prepare(`
     SELECT * FROM usuario 

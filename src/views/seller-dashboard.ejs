@@ -41,7 +41,9 @@
           <nav class="hidden gap-5 text-sm font-medium md:flex">
             <a href="/" class="hover:text-accent-600">Início</a>
             <a href="/orders" class="hover:text-accent-600">Pedidos</a>
-            <a href="/login" class="hover:text-accent-600">Sair</a>
+            <form action="/logout" method="POST">
+              <button class="hover:text-accent-600">Sair</button>
+            </form>
           </nav>
           <a href="/products/new" class="rounded-xl bg-coral-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-coral-600">
             + Novo anúncio

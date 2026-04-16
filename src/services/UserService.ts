@@ -9,7 +9,8 @@ import {
   getAllUsers, 
   deactivateUser,
   activateUser,
-  updateLastAccess as updateLastAccessModel
+  updateLastAccess as updateLastAccessModel,
+  findUserById
 } from '../models/UserModel';
 
 function generateCode() {
@@ -107,6 +108,11 @@ export function listUsers() {
 }
 
 export function disableUser(userId: number) {
+  const targetUser = findUserById(userId);
+
+  if (targetUser.perfil === 'admin') 
+    throw new Error('Não é permitido desativar outro administrador');
+
   return deactivateUser(userId);
 }
 
