@@ -16,8 +16,7 @@ export function cartPage(req: Request, res: Response) {
 
   res.render('cart', {
     itens,
-    total,
-    user: req.session.user
+    total
   });
 }
 

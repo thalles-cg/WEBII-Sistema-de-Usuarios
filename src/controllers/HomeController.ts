@@ -16,7 +16,6 @@ export function homePage(req: Request, res: Response) {
     }
 
     res.render('index', {
-      user: req.session.user,
       produtos,
       categorias,
       query: q || ''

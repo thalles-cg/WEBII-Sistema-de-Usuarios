@@ -40,7 +40,6 @@ router.get('/products/new', isVendedor, (req, res) => {
   const categorias = getAllCategories();
   
   res.render('create-product', {
-    user: req.session.user,
     categorias
   });
 });

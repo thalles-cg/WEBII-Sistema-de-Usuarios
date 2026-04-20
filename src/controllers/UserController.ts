@@ -125,7 +125,6 @@ export function adminUsers(req: any, res: any) {
   res.render('admin-dashboard', { 
     users,
     logs,
-    user: req.session.user,
     query: q || ''
   });
 }

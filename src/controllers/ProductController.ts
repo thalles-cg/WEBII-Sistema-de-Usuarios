@@ -13,8 +13,7 @@ export function productDetailsPage(req: Request, res: Response) {
     const produto = getProductDetails(Number(id));
 
     res.render('product-details', {
-      produto,
-      user: req.session.user
+      produto
     });
 
   } catch (error: any) {
@@ -28,8 +27,7 @@ export function productsByCategory(req: Request, res: Response) {
   const produtos = listProductsByCategory(Number(categoriaId));
 
   res.render('categories', {
-    produtos,
-    user: req.session.user
+    produtos
   });
 }
 
@@ -50,8 +48,7 @@ export function sellerDashboardPage(req: Request, res: Response) {
     const produtos = listProductsBySeller(user!.id);
 
     res.render('seller-dashboard', {
-      produtos,
-      user
+      produtos
     });
 
   } catch (error: any) {

@@ -30,7 +30,6 @@ export function ordersPage(req: Request, res: Response) {
   }
 
   res.render('orders', {
-    pedidos,
-    user
+    pedidos
   });
 }

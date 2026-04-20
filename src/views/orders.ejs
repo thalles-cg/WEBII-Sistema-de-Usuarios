@@ -74,10 +74,12 @@
 
                 <% pedidos.forEach(p => { %>
                   <tr>
-                    <td class="px-4 py-3">#<%= p.id %></td>
+                    <td class="px-4 py-3">#MKT-<%= String(p.id).padStart(4, '0') %></td>
 
                     <td class="px-4 py-3">
-                      <%= p.criado_em %>
+                      <%= new Date(p.criado_em + 'Z').toLocaleString('pt-BR', {
+                        timeZone: 'America/Sao_Paulo'
+                      }) %>
                     </td>
 
                     <% if (user.perfil === 'vendedor') { %>

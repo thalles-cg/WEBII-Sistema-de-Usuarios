@@ -14,7 +14,6 @@ export function categoriesPage(req: Request, res: Response) {
 
   res.render('categories', {
     categorias,
-    produtos,
-    user: req.session.user
+    produtos
   });
 }
