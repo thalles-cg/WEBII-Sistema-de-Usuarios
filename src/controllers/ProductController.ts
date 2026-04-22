@@ -3,7 +3,8 @@ import {
   getProductDetails,
   listProductsByCategory,
   createProductService,
-  listProductsBySeller
+  listProductsBySeller,
+  getAvailableStock
 } from '../services/ProductService';
 
 export function productDetailsPage(req: Request, res: Response) {
@@ -12,8 +13,14 @@ export function productDetailsPage(req: Request, res: Response) {
 
     const produto = getProductDetails(Number(id));
 
+    const availableStock = getAvailableStock(
+      produto.id!,
+      req.session.user!.id
+    );
+
     res.render('product-details', {
-      produto
+      produto,
+      availableStock
     });
 
   } catch (error: any) {

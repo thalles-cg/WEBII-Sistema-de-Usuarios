@@ -21,12 +21,16 @@ export function cartPage(req: Request, res: Response) {
 }
 
 export function addToCartController(req: Request, res: Response) {
-  const userId = req.session.user!.id;
-  const { productId } = req.body;
+  try {
+    const userId = req.session.user!.id;
+    const { productId } = req.body;
 
-  addProductToCart(userId, Number(productId));
+    addProductToCart(userId, Number(productId));
 
-  res.redirect('/cart');
+    res.redirect('/cart');
+  } catch (error: any) {
+    res.status(400).send(error.message);
+  }
 }
 
 export function removeFromCartController(req: Request, res: Response) {

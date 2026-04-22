@@ -4,8 +4,15 @@ import {
   removeFromCart,
   updateCartItem
 } from '../models/CartModel';
+import { getAvailableStock } from './ProductService';
 
 export function addProductToCart(userId: number, productId: number) {
+  const available = getAvailableStock(productId, userId);
+
+  if (available <= 0) {
+    throw new Error('Estoque insuficiente');
+  }
+
   return addToCart(userId, productId);
 }
 

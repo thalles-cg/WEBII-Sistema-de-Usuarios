@@ -3,8 +3,9 @@ import {
   getAllProducts,
   getProductById,
   getProductsByCategory,
-  getProductsBySeller
+  getProductsBySeller,
 } from '../models/ProductModel';
+import { getCartByUser } from '../models/CartModel';
 
 export function createProductService(data: any, user: any) {
   
@@ -50,4 +51,19 @@ export function listProductsByCategory(categoriaId: number) {
 
 export function listProductsBySeller(userId: number) {
   return getProductsBySeller(userId);
+}
+
+export function getAvailableStock(produtoId: number, userId: number) {
+  const produto = getProductById(produtoId);
+  if (!produto) throw new Error('Produto não encontrado');
+
+  const carrinho = getCartByUser(userId);
+
+  const itemNoCarrinho = carrinho.find(
+    (item: any) => item.produto_id === produtoId
+  );
+
+  const quantidadeNoCarrinho = itemNoCarrinho?.quantidade || 0;
+
+  return produto.quantidade - quantidadeNoCarrinho;
 }

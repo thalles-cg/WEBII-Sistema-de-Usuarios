@@ -50,7 +50,7 @@ export function getProductById(id: number) {
     WHERE p.id = ?
   `);
 
-  return stmt.get(id);
+  return stmt.get(id) as Product;
 }
 
 export function getProductsByCategory(categoriaId: number) {
@@ -77,4 +77,12 @@ export function getProductsBySeller(vendedorId: number) {
   `);
 
   return stmt.all(vendedorId) as Product[];
+}
+
+export function decreaseStock(produtoId: number, quantidade: number) {
+  return db.prepare(`
+    UPDATE produto
+    SET quantidade = quantidade - ?
+    WHERE id = ? AND quantidade >= ?
+  `).run(quantidade, produtoId, quantidade);
 }
