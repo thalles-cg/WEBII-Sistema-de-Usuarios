@@ -82,10 +82,18 @@
         <section class="rounded-3xl border border-brand-200 bg-white p-6 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-display text-2xl font-bold">Anúncios atuais</h2>
-            <div class="flex gap-2">
-              <input type="text" placeholder="Buscar anúncio" class="rounded-xl border border-brand-300 px-4 py-2 outline-none ring-accent-500 focus:ring" />
-              <button class="rounded-xl bg-accent-500 px-4 py-2 font-semibold text-white">Buscar</button>
-            </div>
+            <form method="GET" action="/seller-dashboard" class="mt-4 flex gap-2">
+                <input
+                  type="text"
+                  name="q"
+                  value="<%= query || '' %>"
+                  placeholder="Buscar anúncio"
+                  class="w-full rounded-xl border border-brand-300 px-4 py-2.5 outline-none ring-accent-500 focus:ring"
+                />
+                <button class="rounded-xl bg-accent-500 px-5 py-2.5 font-semibold text-white hover:bg-accent-600">
+                  Buscar
+                </button>
+              </form>
           </div>
           <div class="mt-4 overflow-x-auto rounded-2xl border border-brand-200">
             <table class="min-w-full text-left text-sm">

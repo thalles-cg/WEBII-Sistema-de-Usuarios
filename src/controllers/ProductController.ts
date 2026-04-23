@@ -50,12 +50,20 @@ export function createProductController(req: Request, res: Response) {
 
 export function sellerDashboardPage(req: Request, res: Response) {
   try {
+    const { q } = req.query;
+    
     const user = req.session.user;
+    let produtos = listProductsBySeller(user!.id);
 
-    const produtos = listProductsBySeller(user!.id);
+    if (q){
+      produtos = produtos.filter(p =>
+        p.nome.toLowerCase().includes(String(q).toLowerCase())
+      );
+    }
 
     res.render('seller-dashboard', {
-      produtos
+      produtos,
+      query: q || ''
     });
 
   } catch (error: any) {
