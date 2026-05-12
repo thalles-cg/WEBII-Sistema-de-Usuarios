@@ -1,4 +1,5 @@
 import db from '../database/database';
+import { RunResult } from 'better-sqlite3';
 
 export interface User {
   id?: number;
@@ -13,12 +14,36 @@ export interface User {
   ultimo_acesso?: string;
 }
 
-export function findUserByEmail(email: string) {
+export type SafeUser = Omit<User, 'senha'>;
+
+export type CreateUserDTO = {
+  nome: string;
+  email: string;
+  senha: string;
+  perfil: 'admin' | 'comprador' | 'vendedor';
+  codigo_validacao?: string;
+  expiracao_codigo?: string;
+};
+
+export function findUserByEmail(email: string): User | undefined {
   const stmt = db.prepare('SELECT * FROM usuario WHERE email = ?');
-  return stmt.get(email) as User || undefined;
+  return stmt.get(email) as User | undefined;
 }
 
-export function createUser(user: User) {
+export function findUserById(id: number): User | undefined {
+  const stmt = db.prepare('SELECT * FROM usuario WHERE id = ?');
+  return stmt.get(id) as User | undefined;
+}
+
+export function findUserByEmailAndCode(email: string, code: string): User | undefined {
+  const stmt = db.prepare(`
+    SELECT * FROM usuario 
+    WHERE email = ? AND codigo_validacao = ?
+  `);
+  return stmt.get(email, code) as User | undefined;
+}
+
+export function createUser(user: CreateUserDTO): RunResult {
   const stmt = db.prepare(`
     INSERT INTO usuario 
     (nome, email, senha, perfil, codigo_validacao, expiracao_codigo)
@@ -35,47 +60,40 @@ export function createUser(user: User) {
   );
 }
 
-export function findUserById(id: number) {
-  const stmt = db.prepare('SELECT * FROM usuario WHERE id = ?');
-  return stmt.get(id) as User || undefined;
-}
-
-export function findUserByEmailAndCode(email: string, code: string) {
-  const stmt = db.prepare(`
-    SELECT * FROM usuario 
-    WHERE email = ? AND codigo_validacao = ?
-  `);
-  return stmt.get(email, code) as User || undefined;
-}
-
-export function validateUserEmail(userId: number) {
-  const stmt = db.prepare(`
-    UPDATE usuario 
-    SET email_validado = 1, codigo_validacao = NULL, expiracao_codigo = NULL
-    WHERE id = ?
-  `);
-  return stmt.run(userId);
-}
-
-export function updateValidationCode(email: string, code: string, expiracao: string) {
-  const stmt = db.prepare(`
-    UPDATE usuario
-    SET codigo_validacao = ?, expiracao_codigo = ?
-    WHERE email = ?
-  `);
-  return stmt.run(code, expiracao, email);
-}
-
-export function getAllUsers() {
+export function findAllUsers(): SafeUser[] {
   const stmt = db.prepare(`
     SELECT id, nome, email, perfil, ativo, ultimo_acesso  
     FROM usuario
   `);
 
-  return stmt.all();
+  return stmt.all() as SafeUser[];
 }
 
-export function deactivateUser(userId: number) {
+export function validateUserEmail(userId: number): RunResult {
+  const stmt = db.prepare(`
+    UPDATE usuario 
+    SET email_validado = 1, codigo_validacao = NULL, expiracao_codigo = NULL
+    WHERE id = ?
+  `);
+
+  return stmt.run(userId);
+}
+
+export function updateValidationCode(
+  email: string,
+  code: string,
+  expiracao: string
+): RunResult {
+  const stmt = db.prepare(`
+    UPDATE usuario
+    SET codigo_validacao = ?, expiracao_codigo = ?
+    WHERE email = ?
+  `);
+
+  return stmt.run(code, expiracao, email);
+}
+
+export function deactivateUser(userId: number): RunResult {
   const stmt = db.prepare(`
     UPDATE usuario 
     SET ativo = 0
@@ -85,17 +103,17 @@ export function deactivateUser(userId: number) {
   return stmt.run(userId);
 }
 
-export function activateUser(id: number) {
+export function activateUser(userId: number): RunResult {
   const stmt = db.prepare(`
     UPDATE usuario 
     SET ativo = 1 
     WHERE id = ?
   `);
 
-  return stmt.run(id);
+  return stmt.run(userId);
 }
 
-export function updateLastAccess(userId: number) {
+export function updateLastAccess(userId: number): RunResult {
   const stmt = db.prepare(`
     UPDATE usuario
     SET ultimo_acesso = datetime('now')

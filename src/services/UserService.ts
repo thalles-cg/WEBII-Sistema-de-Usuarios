@@ -1,4 +1,6 @@
 import bcrypt from 'bcrypt';
+import { RunResult } from 'better-sqlite3';
+import { AppError } from '../errors/AppError';
 import { 
   createUser, 
   findUserByEmail, 
@@ -6,22 +8,24 @@ import {
   findUserByEmailAndCode, 
   validateUserEmail, 
   updateValidationCode, 
-  getAllUsers, 
+  findAllUsers, 
   deactivateUser,
   activateUser,
   updateLastAccess as updateLastAccessModel,
-  findUserById
+  findUserById,
+  CreateUserDTO,
+  SafeUser
 } from '../models/UserModel';
 
-function generateCode() {
+function generateCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString(); 
 }
 
-export async function registerUser(user: User) {
+export async function registerUser(user: CreateUserDTO): Promise<RunResult> {
   const existingUser = findUserByEmail(user.email);
 
   if (existingUser) {
-    throw new Error('Email já cadastrado');
+    throw new AppError('Email já cadastrado', 409);
   }
 
   const hashedPassword = await bcrypt.hash(user.senha, 10);
@@ -29,101 +33,109 @@ export async function registerUser(user: User) {
   const codigo = generateCode();
   const expiracao = new Date(Date.now() + 15 * 60 * 1000);
 
-  const newUser = {
+  return createUser({
     nome: user.nome,
     email: user.email,
     senha: hashedPassword,
     perfil: user.perfil,
     codigo_validacao: codigo,
     expiracao_codigo: expiracao.toISOString()
-  };
-
-  return createUser(newUser);
+  });
 }
 
-export function verifyEmailCode(email: string, code: string) {
+export function verifyEmailCode(email: string, code: string): SafeUser {
   const user = findUserByEmailAndCode(email, code);
 
   if (!user) {
-    throw new Error('Código inválido');
+    throw new AppError('Código inválido', 400);
   }
+
   if (!user.expiracao_codigo) {
-    throw new Error('Código inválido ou já utilizado');
+    throw new AppError('Código já utilizado', 400);
   }
 
   const now = new Date();
   const expiracao = new Date(user.expiracao_codigo);
 
   if (now > expiracao) {
-    throw new Error('Código expirado');
+    throw new AppError('Código expirado', 400);
   }
 
   validateUserEmail(user.id!);
-  return user;
+
+  const { senha, ...safeUser } = user;
+  return safeUser;
 }
 
-export function resendCode(email: string) {
+export function resendCode(email: string): void {
   const user = findUserByEmail(email);
 
   if (!user) {
-    throw new Error('Usuário não encontrado');
+    throw new AppError('Usuário não encontrado', 404);
   }
 
   const codigo = generateCode();
   const expiracao = new Date(Date.now() + 15 * 60 * 1000);
 
-  return updateValidationCode(
+  updateValidationCode(
     email,
     codigo,
     expiracao.toISOString()
   );
 }
 
-export async function loginUser(email: string, senha: string, perfil: string) {
+export async function loginUser(
+  email: string,
+  senha: string,
+  perfil: User['perfil']
+): Promise<SafeUser> {
   const user = findUserByEmail(email);
 
   if (!user) {
-    throw new Error('Usuário não encontrado');
+    throw new AppError('Usuário não encontrado', 404);
   }
-
   if (user.ativo === 0) {
-    throw new Error('Usuário desativado');
+    throw new AppError('Usuário desativado', 403);
   }
-
   if (user.perfil !== perfil) {
-    throw new Error('Perfil incorreto');
+    throw new AppError('Perfil incorreto', 403);
   }
 
   const senhaValida = await bcrypt.compare(senha, user.senha);
 
   if (!senhaValida) {
-    throw new Error('Senha inválida');
+    throw new AppError('Senha inválida', 401);
   }
 
-  return user;
+  const { senha: _, ...safeUser } = user;
+  return safeUser;
 }
 
-export function listUsers() {
-  return getAllUsers();
+export function listUsers(): SafeUser[] {
+  return findAllUsers();
 }
 
-export function disableUser(userId: number) {
+export function disableUser(userId: number): RunResult {
   const targetUser = findUserById(userId);
 
-  if (targetUser.perfil === 'admin') 
-    throw new Error('Não é permitido desativar outro administrador');
+  if (!targetUser) {
+    throw new AppError('Usuário não encontrado', 404);
+  }
+  if (targetUser.perfil === 'admin') {
+    throw new AppError('Não é permitido desativar outro administrador', 403);
+  }
 
   return deactivateUser(userId);
 }
 
-export function activateUserService(id: number, adminId: number) {
+export function activateUserService(id: number, adminId: number): RunResult {
   if (id === adminId) {
-    throw new Error('Você não pode reativar/desativar sua própria conta');
+    throw new AppError('Você não pode reativar/desativar sua própria conta', 403);
   }
 
   return activateUser(id);
 }
 
-export function updateLastAccess(userId: number) {
+export function updateLastAccess(userId: number): RunResult {
   return updateLastAccessModel(userId);
 }

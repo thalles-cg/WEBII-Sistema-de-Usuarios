@@ -7,6 +7,7 @@ import session from 'express-session';
 import { logActions } from './middlewares/logMiddleware';
 import { updateLastAccessMiddleware } from './middlewares/updateLastAccessMiddleware';
 import { injectUser } from './middlewares/contextMiddleware';
+import { errorHandler } from './middlewares/errorHandler';
 
 dotenv.config();
 
@@ -29,6 +30,7 @@ app.use(injectUser);
 app.use(logActions);
 app.use(updateLastAccessMiddleware);
 app.use('/', routes);
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`Servidor rodando em http://localhost:${port}`)

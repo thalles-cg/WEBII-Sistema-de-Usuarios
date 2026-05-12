@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Request, Response, type NextFunction } from 'express';
 import { 
   registerUser,
   verifyEmailCode,
@@ -11,7 +11,7 @@ import {
 } from '../services/UserService';
 import { listAuditLogs } from '../services/LogService';
 
-export async function signup(req: Request, res: Response) {
+export async function signup(req: Request, res: Response, next: NextFunction) {
   try {
     const { nome, sobrenome, email, senha, confirmarSenha, perfil } = req.body;
 
@@ -34,7 +34,7 @@ export async function signup(req: Request, res: Response) {
 
     return res.redirect('/login'); 
   } catch (error: any) {
-    return res.status(400).send(error.message);
+    next(error);
   }
 }
 
