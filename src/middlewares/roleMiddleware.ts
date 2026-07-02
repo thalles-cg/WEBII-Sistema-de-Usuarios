@@ -1,24 +1,55 @@
 import { Request, Response, NextFunction } from 'express';
+import { AppError } from '../errors/AppError';
 
-export function isAdmin(req: Request, res: Response, next: NextFunction) {
+export function isAdmin(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) {
   if (req.session.user?.perfil !== 'admin') {
-    return res.status(403).send('Acesso negado: apenas administradores');
+    return next(
+      new AppError(
+        'Acesso negado: apenas administradores',
+        403
+      )
+    );
   }
 
   next();
 }
 
-export function isVendedor(req: Request, res: Response, next: NextFunction) {
-  if (req.session.user?.perfil !== 'vendedor') {
-    return res.status(403).send('Acesso negado: apenas vendedores');
+export function isVendedor(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) {
+  if (
+    req.session.user?.perfil !== 'vendedor' &&
+    req.session.user?.perfil !== 'admin'
+  ) {
+    return next(
+      new AppError(
+        'Acesso negado: apenas vendedores',
+        403
+      )
+    );
   }
 
   next();
 }
 
-export function isComprador(req: Request, res: Response, next: NextFunction) {
+export function isComprador(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) {
   if (req.session.user?.perfil !== 'comprador') {
-    return res.status(403).send('Acesso negado: apenas compradores');
+    return next(
+      new AppError(
+        'Acesso negado: apenas compradores',
+        403
+      )
+    );
   }
 
   next();
