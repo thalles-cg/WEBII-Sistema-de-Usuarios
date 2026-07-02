@@ -68,7 +68,12 @@
             Preencha os dados abaixo para cadastrar um novo anúncio.
           </p>
 
-          <form action="/products/create" method="POST" class="mt-6 space-y-4">
+          <form
+            action="/products/create"
+            method="POST"
+            enctype="multipart/form-data"
+            class="mt-6 space-y-4"
+          >
             <div>
               <label class="block text-sm font-semibold">Nome do produto</label>
               <input
@@ -126,6 +131,20 @@
 
               </select>
             </div>
+
+            <div>
+              <label class="block text-sm font-semibold">
+                Imagem
+              </label>
+
+              <input
+                type="file"
+                name="images"
+                accept="image/*"
+                multiple
+                class="mt-1 w-full rounded-xl border border-brand-300 px-4 py-2"
+              />
+          </div>
 
             <div class="flex gap-3 pt-4">
               <button

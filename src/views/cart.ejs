@@ -54,22 +54,22 @@
               <article class="rounded-2xl border border-brand-200 bg-white p-4 shadow-sm">
                 <div class="flex items-center justify-between">
                   <div>
-                    <h2 class="font-display text-lg font-bold"><%= item.nome %></h2>
+                    <h2 class="font-display text-lg font-bold"><%= item.Product.name %></h2>
                   </div>
 
                   <div class="text-right">
                     <p class="font-bold text-coral-600">
-                      R$ <%= item.preco.toFixed(2).replace('.', ',') %>
+                      R$ <%= item.Product.price.toFixed(2).replace('.', ',') %>
                     </p>
 
                     <p class="text-sm text-brand-700">
-                      Qtd: <%= item.quantidade %>
+                      Qtd: <%= item.quantity %>
                     </p>
                   </div>
                 </div>
 
                 <form action="/cart/remove" method="POST" class="mt-2">
-                  <input type="hidden" name="productId" value="<%= item.id %>" />
+                  <input type="hidden" name="cartId" value="<%= item.id %>" />
                   <button class="text-sm text-red-500 hover:underline">
                     Remover
                   </button>

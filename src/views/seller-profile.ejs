@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>MarketMVP | Perfil do vendedor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Space Grotesk", "sans-serif"],
+            body: ["Plus Jakarta Sans", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              50: "#F8F7F2",
+              100: "#EDE8D8",
+              200: "#D9CEAA",
+              300: "#C7B57D",
+              400: "#B99B56",
+              500: "#A8853A",
+              600: "#886B2F",
+              700: "#665024",
+              800: "#43361A",
+              900: "#251E10"
+            },
+            accent: {
+              500: "#0A7D7A",
+              600: "#075F5D"
+            },
+            coral: {
+              500: "#E66A4E",
+              600: "#C85339"
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .grid-bg {
+      background-image:
+        radial-gradient(#d9ceaa .8px, transparent .8px),
+        radial-gradient(#d9ceaa .8px, #f8f7f2 .8px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+  </style>
+</head>
+
+<body class="font-body bg-brand-50 text-brand-900">
+  <div class="min-h-screen grid-bg">
+    
+    <header class="border-b border-brand-200/80 bg-white/75 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <a href="/" class="font-display text-xl font-bold">
+          MarketMVP
+        </a>
+
+        <nav class="hidden gap-5 text-sm font-medium md:flex">
+          <a href="/">Início</a>
+          <a href="/seller-dashboard">Painel</a>
+          <form action="/logout" method="POST">
+            <button>Sair</button>
+          </form>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+      <section class="rounded-3xl border border-brand-200 bg-white p-6 shadow-sm">
+        <h1 class="font-display text-3xl font-bold">
+          Perfil do vendedor
+        </h1>
+        <p class="mt-2 text-sm text-brand-700">
+          Complete as informações da sua loja.
+        </p>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+          <p class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><%= error %></p>
+        <% } %>
+        <% if (typeof success !== 'undefined' && success) { %>
+          <p class="mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"><%= success %></p>
+        <% } %>
+
+        <form action="/profile/seller" method="POST" class="mt-8 space-y-5">
+          <div>
+            <label class="block text-sm font-semibold">Nome da loja</label>
+            <input 
+              type="text" 
+              name="nomeLoja" 
+              required 
+              value="<%= profile?.nomeLoja || '' %>"
+              class="mt-1 w-full rounded-xl border border-brand-300 px-4 py-2"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold">Descrição</label>
+            <textarea 
+              name="descricao" 
+              rows="4"
+              class="mt-1 w-full rounded-xl border border-brand-300 px-4 py-2"
+            ><%= profile?.descricao || '' %></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold">Telefone</label>
+            <input 
+              type="text" 
+              name="telefone" 
+              required 
+              value="<%= profile?.telefone || '' %>"
+              class="mt-1 w-full rounded-xl border border-brand-300 px-4 py-2"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold">Cidade</label>
+              <input 
+                type="text" 
+                name="cidade" 
+                required 
+                value="<%= profile?.cidade || '' %>"
+                class="mt-1 w-full rounded-xl border border-brand-300 px-4 py-2"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold">Estado</label>
+              <input 
+                type="text" 
+                name="estado" 
+                required 
+                value="<%= profile?.estado || '' %>"
+                class="mt-1 w-full rounded-xl border border-brand-300 px-4 py-2"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold">Categorias / tipos de produto</label>
+            <p class="mt-1 text-xs text-brand-600">Selecione ao menos uma categoria em que sua loja atua.</p>
+            <div class="mt-3 grid gap-2 sm:grid-cols-2">
+              <% categorias.forEach(categoria => { %>
+                <label class="flex items-center gap-2 rounded-xl border border-brand-200 px-3 py-2 text-sm">
+                  <input
+                    type="checkbox"
+                    name="categorias"
+                    value="<%= categoria.value %>"
+                    <%= selectedCategories.includes(categoria.value) ? "checked" : "" %>
+                  />
+                  <%= categoria.label %>
+                </label>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="flex gap-3 pt-4">
+            <button type="submit" class="rounded-xl bg-accent-500 px-5 py-2.5 font-semibold text-white hover:bg-accent-600">
+              Salvar perfil
+            </button>
+            <a href="/seller-dashboard" class="rounded-xl border border-brand-300 px-5 py-2.5 font-semibold hover:bg-brand-100">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+  </div>
+</body>
+</html>

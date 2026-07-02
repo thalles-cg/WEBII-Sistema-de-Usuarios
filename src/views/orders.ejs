@@ -77,19 +77,17 @@
                     <td class="px-4 py-3">#MKT-<%= String(p.id).padStart(4, '0') %></td>
 
                     <td class="px-4 py-3">
-                      <%= new Date(p.criado_em + 'Z').toLocaleString('pt-BR', {
-                        timeZone: 'America/Sao_Paulo'
-                      }) %>
+                      <%= new Date(p.createdAt).toLocaleString("pt-BR") %>
                     </td>
 
                     <% if (user.perfil === 'vendedor') { %>
                       <td class="px-4 py-3">
-                        <%= p.comprador_nome %>
+                        <%= p.User?.nome %>
                       </td>
                     <% } %>
                       
                     <td class="px-4 py-3">
-                      <%= p.total_itens %> item(s)
+                      <%= p.items.reduce((t, i) => t + i.quantity, 0) %> item(s)
                     </td>
 
                     <td class="px-4 py-3">
@@ -97,13 +95,45 @@
                     </td>
 
                     <td class="px-4 py-3">
-                      <span class="rounded-full px-2 py-1 text-xs font-semibold
-                        <%= p.status === 'pendente' ? 'bg-yellow-100 text-yellow-700' :
-                            p.status === 'enviado' ? 'bg-accent-500/10 text-accent-600' :
-                            p.status === 'entregue' ? 'bg-brand-200 text-brand-700' :
-                            'bg-gray-200 text-gray-700' %>">
-                        <%= p.status %>
-                      </span>
+                      <% if (user.perfil === "vendedor") { %>
+                        <form
+                          action="/orders/<%= p.id %>/status"
+                          method="POST"
+                        >
+                        <select
+                          name="status"
+                          onchange="this.form.submit()"
+                          class="rounded-lg border border-brand-300 px-2 py-1"
+                        >
+                          <option
+                            value="pendente"
+                            <%= p.status === "pendente" ? "selected" : "" %>>
+                            Pendente
+                          </option>
+                          <option
+                            value="enviado"
+                            <%= p.status === "enviado" ? "selected" : "" %>>
+                            Enviado
+                          </option>
+                          <option
+                            value="entregue"
+                            <%= p.status === "entregue" ? "selected" : "" %>>
+                            Entregue
+                          </option>
+                        </select>
+                      </form>
+
+                      <% } else { %>
+                        <span
+                          class="rounded-full px-2 py-1 text-xs font-semibold
+                          <%= p.status === 'pendente'
+                            ? 'bg-yellow-100 text-yellow-700'
+                            : p.status === 'enviado'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-green-100 text-green-700' %>">
+                          <%= p.status %>
+                        </span>
+                      <% } %>
                     </td>
                   </tr>
                 <% }) %>
