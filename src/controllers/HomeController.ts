@@ -1,27 +1,33 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { listProducts } from '../services/ProductService';
-import { getAllCategories } from '../models/CategoryModel';
+import { listCategories } from "../services/CategoryService";
 
-export function homePage(req: Request, res: Response) {
+export async function homePage(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
   try {
     const { q } = req.query;
 
-    let produtos = listProducts();
-    const categorias = getAllCategories();
+    let produtos = await listProducts();
+    const categorias = await listCategories();
 
     if (q) {
-      produtos = produtos.filter(p =>
-        p.nome.toLowerCase().includes(String(q).toLowerCase())
+      const query = String(q).toLowerCase();
+
+      produtos = produtos.filter((p) =>
+        p.name.toLowerCase().includes(query)
       );
     }
 
-    res.render('index', {
+    return res.render('index', {
       produtos,
       categorias,
       query: q || ''
     });
 
-  } catch (error: any) {
-    res.status(500).send(error.message);
+  } catch (error) {
+    next(error);
   }
 }

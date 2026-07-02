@@ -1,19 +1,35 @@
-import { Request, Response } from 'express';
-import { listCategories } from '../services/CategoryService';
-import { listProductsByCategory } from '../services/ProductService';
-import { Product } from '../models/ProductModel';
+import { Request, Response, NextFunction } from "express";
 
-export function categoriesPage(req: Request, res: Response) {
-  const categorias = listCategories();
+import { listProductsByCategory } from "../services/ProductService";
+import { listCategories } from "../services/CategoryService";
 
-  let produtos: Product[] = [];
+export async function categoriesPage(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
 
-  if (req.query.categoriaId) {
-    produtos = listProductsByCategory(Number(req.query.categoriaId));
+    const categorias = await listCategories();
+
+    let produtos: Awaited<
+      ReturnType<typeof listProductsByCategory>
+    > = [];
+
+    if (req.query.categoriaId) {
+
+      produtos = await listProductsByCategory(
+        Number(req.query.categoriaId)
+      );
+
+    }
+
+    res.render("categories", {
+      categorias,
+      produtos
+    });
+
+  } catch (error) {
+    next(error);
   }
-
-  res.render('categories', {
-    categorias,
-    produtos
-  });
 }

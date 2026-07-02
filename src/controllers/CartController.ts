@@ -1,42 +1,70 @@
-import { Request, Response } from 'express';
-import { 
+import { Request, Response, NextFunction } from 'express';
+
+import {
   listCart,
   addProductToCart,
   removeItem
 } from '../services/CartService';
 
-export function cartPage(req: Request, res: Response) {
-  const userId = req.session.user!.id;
-
-  const itens = listCart(userId);
-
-  const total = itens.reduce((acc: number, item: any) => {
-    return acc + item.preco * item.quantidade;
-  }, 0);
-
-  res.render('cart', {
-    itens,
-    total
-  });
-}
-
-export function addToCartController(req: Request, res: Response) {
+export async function cartPage(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
   try {
     const userId = req.session.user!.id;
-    const { productId } = req.body;
 
-    addProductToCart(userId, Number(productId));
+    const itens = await listCart(userId);
 
-    res.redirect('/cart');
-  } catch (error: any) {
-    res.status(400).send(error.message);
+    const total = itens.reduce((acc, item) => {
+      return acc + item.Product.price * item.quantity;
+    }, 0);
+
+    return res.render('cart', {
+      itens,
+      total
+    });
+
+  } catch (error) {
+    next(error);
   }
 }
 
-export function removeFromCartController(req: Request, res: Response) {
-  const { productId } = req.body;
+export async function addToCartController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const userId = req.session.user!.id;
+    const { productId, quantity } = req.body;
 
-  removeItem(Number(productId));
+    await addProductToCart(
+      userId,
+      Number(productId),
+      Number(quantity)
+    );
 
-  res.redirect('/cart');
+    return res.redirect('/cart');
+
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function removeFromCartController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { cartId } = req.body;
+
+    await removeItem(Number(cartId));
+
+    return res.redirect('/cart');
+
+  } catch (error) {
+    next(error);
+  }
 }
