@@ -7,7 +7,11 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "ts-node prisma/seed.ts",
+    "postinstall": "prisma generate"
   },
   "repository": {
     "type": "git",
@@ -22,18 +26,21 @@
   },
   "homepage": "https://github.com/thalles-cg/WEBII-Sistema-de-Usuarios#readme",
   "dependencies": {
+    "@prisma/client": "^5.9.1",
     "bcrypt": "^6.0.0",
-    "better-sqlite3": "^12.8.0",
     "dotenv": "^17.4.0",
     "ejs": "^5.0.1",
     "express": "^4.22.1",
-    "express-session": "^1.19.0"
+    "express-session": "^1.19.0",
+    "multer": "^2.1.1",
+    "prisma": "^5.9.1",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
-    "@types/better-sqlite3": "^7.6.13",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.18.2",
+    "@types/multer": "^2.1.0",
     "@types/node": "^25.5.0",
     "ts-node-dev": "^2.0.0",
     "typescript": "^6.0.2"
