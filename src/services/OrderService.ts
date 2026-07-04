@@ -3,43 +3,32 @@ import { AppError } from '../errors/AppError';
 import { listCart } from './CartService';
 
 export async function checkout(userId: number) {
-
   const itens = await listCart(userId);
 
   if (!itens || itens.length === 0) {
     throw new AppError('Carrinho vazio', 400);
   }
 
-  const total = itens.reduce((acc, item) => {
-    return acc + (item.Product.price * item.quantity);
-  }, 0);
-
-  return prisma.$transaction(async (tx) => {
-
-    for (const item of itens) {
-
-      const product = await tx.product.findUnique({
-        where: {
-          id: item.productId
-        }
-      });
-
-      if (!product) {
-        throw new AppError(
-          'Produto não encontrado',
-          404
-        );
-      }
-
-      if (product.stock < item.quantity) {
-        throw new AppError(
-          'Estoque insuficiente',
-          400
-        );
-      }
+  for (const item of itens) {
+    if (!item.Product) {
+      throw new AppError('Produto não encontrado', 404);
     }
 
-    const order = await tx.order.create({
+    if (item.Product.stock < item.quantity) {
+      throw new AppError(
+        `Estoque insuficiente para "${item.Product.name}"`,
+        400
+      );
+    }
+  }
+
+  const total = itens.reduce(
+    (acc, item) => acc + item.Product.price * item.quantity,
+    0
+  );
+
+  const [order] = await prisma.$transaction([
+    prisma.order.create({
       data: {
         userId,
         total,
@@ -51,34 +40,19 @@ export async function checkout(userId: number) {
           }))
         }
       }
-    });
+    }),
+    ...itens.map((item) =>
+      prisma.product.update({
+        where: { id: item.productId },
+        data: { stock: { decrement: item.quantity } }
+      })
+    ),
+    prisma.cart.deleteMany({
+      where: { userId }
+    })
+  ]);
 
-    for (const item of itens) {
-
-      const product = await tx.product.findUnique({
-        where: {
-          id: item.productId
-        }
-      });
-
-      await tx.product.update({
-        where: {
-          id: item.productId
-        },
-        data: {
-          stock: product!.stock - item.quantity
-        }
-      });
-    }
-
-    await tx.cart.deleteMany({
-      where: {
-        userId
-      }
-    });
-
-    return order.id;
-  });
+  return order.id;
 }
 
 export async function updateOrderStatus(
